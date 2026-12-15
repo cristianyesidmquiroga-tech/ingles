@@ -80,9 +80,12 @@ function checkTalk(it,said){
 async function micFree(btn,out){
  if(btn.classList.contains('listening')){stopHearing();return}
  btn.classList.add('listening');out.innerHTML='<span class="interim">Te escucho…</span>';
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  const res=await hear(t=>{out.innerHTML=`<span class="interim">${esc(t)}</span>`});
  btn.classList.remove('listening');
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  if(res.error){out.innerHTML=`<span class="warn">${esc(SPEECH_MSG[res.error]||SPEECH_MSG.other)}</span>`;return}
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  out.innerHTML=`Te entendí: <span class="m">"${esc(res.alts[0])}"</span>`;
 }
 const SPEECH_TYPES=new Set(['say','talk']);

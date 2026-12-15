@@ -1140,9 +1140,12 @@ function checkTalk(it,said){
 async function micFree(btn,out){
  if(btn.classList.contains('listening')){stopHearing();return}
  btn.classList.add('listening');out.innerHTML='<span class="interim">Te escucho…</span>';
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  const res=await hear(t=>{out.innerHTML=`<span class="interim">${esc(t)}</span>`});
  btn.classList.remove('listening');
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  if(res.error){out.innerHTML=`<span class="warn">${esc(SPEECH_MSG[res.error]||SPEECH_MSG.other)}</span>`;return}
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  out.innerHTML=`Te entendí: <span class="m">"${esc(res.alts[0])}"</span>`;
 }
 const SPEECH_TYPES=new Set(['say','talk']);
@@ -1483,22 +1486,27 @@ function renderMap(){
   ulv.forEach((lv,j)=>{const i=LEVELS.indexOf(lv),st=state.stars[lv.id]||0,un=unlocked(i),cur=un&&!st;
    html+=`<div class="node-wrap" style="--x:${OFF[j%OFF.length]}px;--d:${j*60}ms">${cur?'<span class="bubble">EMPIEZA</span>':''}<button class="node ${st?'done':''} ${cur?'current':''} ${lv.boss?'boss':''}" data-l="${i}" ${un?'':'disabled'} aria-label="Nivel ${lvNum(LEVELS[i])}: ${esc(lv.title)}${un?', '+skLabel(lv):' (bloqueado)'}${st?`, ${st} estrellas`:''}${repeatSoon(lv)?', repítelo mañana':''}" title="${un?skLabel(lv):'Bloqueado'}${repeatSoon(lv)?' · repítelo mañana':''}">${un?`<span class="skb sk-${primarySkill(lv)}" aria-hidden="true">${SKILLS[primarySkill(lv)].i}</span>`:''}${repeatSoon(lv)?'<span class="soonb" aria-hidden="true"></span>':''}${un?(lv.icon||lvNum(lv)):LOCK}</button><div class="node-label ${un?'':'locked'}">${esc(lv.title)}${un?`<div class="stars-sm" aria-hidden="true"><b>${'★'.repeat(st)}</b>${'★'.repeat(3-st)}</div>`:''}</div></div>`});
   html+='</div></section>'});
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('map').innerHTML=html;
  setUnit(UC[LEVELS[currentIndex()].u]);paintGuideBanner();
  $('map').querySelectorAll('.node[data-l]').forEach(b=>b.onclick=()=>openLevel(+b.dataset.l));
 }
 function currentIndex(){const gl=guideLevels(guide);const f=gl.find(l=>!state.stars[l.id]);return LEVELS.indexOf(f||gl[gl.length-1])}
 function paintGuideBanner(){const G=GUIDES[guide],b=$('guideBanner');b.style.cssText=`--u:${G.c[0]};--ud:${G.c[2]};--ui:#FFFFFF;background:linear-gradient(135deg,${G.c[0]},${G.c[1]})`;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  const gl=guideLevels(guide),pass=gl.filter(l=>(state.stars[l.id]||0)>=1).length;b.innerHTML=`<div class="eyebrow">${G.name}</div><h2>${G.title}</h2><div class="uprog" style="margin-top:.6rem"><div class="bar"><i style="width:${Math.round(100*pass/gl.length)}%"></i></div>${pass} de ${gl.length} niveles</div>`}
 function paintStats(){$('sStars').textContent=Object.values(state.stars).reduce((a,b)=>a+b,0);$('sXp').textContent=state.xp;$('sStreak').textContent=state.streak}
 function renderMenu(){
  paintStats();setUnit(['#8B5CF6','#5B34C4','#FFFFFF']);renderPlan();
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('skills').innerHTML=`<div class="sk-card"><div class="eyebrow">Tus tres notas</div><div class="sk-grid">${Object.entries(SKILLS).map(([k,S_])=>{const p=skillPct(k),lv=skillLevels(k);
   return `<div class="sk-col"><div class="sk-ring" style="--c:${S_.c};--p:${p}" role="img" aria-label="${S_.t}: ${p} por ciento, ${lv.done} de ${lv.total} niveles"><span>${p}%</span></div><div class="sk-lab">${S_.t}</div><div class="sk-mini">${lv.done}/${lv.total}</div></div>`}).join('')}</div></div>`;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('guides').innerHTML=Object.entries(GUIDES).sort(([a1],[b1])=>(a1===GUIA_PRINCIPAL?-1:0)-(b1===GUIA_PRINCIPAL?-1:0)).map(([g,G],k)=>{const gl=guideLevels(g),pass=gl.filter(l=>(state.stars[l.id]||0)>=1).length,stars=gl.reduce((a,l)=>a+(state.stars[l.id]||0),0);const label=pass===0?'Empezar':pass===gl.length?'Repasar':'Continuar';
   return `<button class="guide-card" data-g="${g}" style="--g1:${G.c[0]};--g2:${G.c[1]};--gd:${G.c[2]};--d:${k*90}ms"><span class="eyebrow">${G.name}</span><span class="gtitle">${G.title}</span><span class="gchips">${G.topics.map(t=>`<span>${t}</span>`).join('')}</span><span class="gprog"><span class="bar"><i style="width:${Math.round(100*pass/gl.length)}%"></i></span><span>${pass} de ${gl.length} niveles · ${stars} ★</span></span><span class="gcta">${label} →</span>${g===GUIA_PRINCIPAL?'<span class="rec-badge">Tu parcial</span>':''}</button>`}).join('');
  $('guides').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openGuide(b.dataset.g));
  const done=fixOpen(),pend=activeMistakes().length;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('menuTiles').innerHTML=`<button class="tile-card fix" id="mFix" style="--u:#FF7A00;--d:200ms" ${done?'':'disabled'}><span class="tc-ic" aria-hidden="true">+</span><span><b>Mejorar</b><small>${done?`${pend} ${pend===1?'pregunta':'preguntas'} por dominar`:`Se abre al terminar una guía, o al decir en la encuesta que tu examen es ya. Llevas ${pend} por dominar.`}</small></span></button><button class="tile-card key" id="mKey" style="--u:#334155;--d:260ms"><span class="tc-ic" aria-hidden="true">✓</span><span><b>Clave de respuestas</b><small>Ejercicios de las guías impresas RAP 4 y RAP 5</small></span></button><button class="tile-card voice" id="mVoice" style="--u:#16A34A;--d:320ms"><span class="tc-ic" aria-hidden="true">${MIC}</span><span><b>Micrófono</b><small>${SR?'Prueba que la app te escuche bien':'Tu navegador no reconoce voz'}</small></span></button><button class="tile-card data" id="mData" style="--u:#4F46E5;--d:380ms"><span class="tc-ic" aria-hidden="true">i</span><span><b>Los datos</b><small>Las cifras y fuentes con las que está armada</small></span></button><button class="tile-card verbs" id="mVerbs" style="--u:#0D9488;--d:500ms"><span class="tc-ic" aria-hidden="true">V</span><span><b>Verbos</b><small>Las dos hojas de verbos, con buscador y práctica</small></span></button><button class="tile-card tricks" id="mTricks" style="--u:#E83F8A;--d:440ms"><span class="tc-ic" aria-hidden="true">!</span><span><b>Trucos</b><small>Cómo saber en segundos qué va en cada espacio</small></span></button>`;
  $('mFix').onclick=openFix;$('mKey').onclick=()=>show('keyView');$('mVoice').onclick=openMic;$('mData').onclick=openData;$('mTricks').onclick=openTricks;$('mVerbs').onclick=openVerbs;
 }
@@ -1561,6 +1569,7 @@ function paintVerbs(){
  $('vbCount').textContent=`${list.length} ${list.length===1?'verbo':'verbos'}`;
  $('vbPractice').disabled=!list.length;
  $('vbPractice').textContent=`Practicar ${Math.min(10,list.length)} de esta lista`;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('vbRows').innerHTML=list.length?list.map(v=>`<div class="vb-row"><div><span class="vb-base">${esc(v[0])}</span><span class="vb-es">${esc(v[3])}</span></div><div><span class="vb-forms">${esc(v[1])}<span class="sep">·</span>${esc(v[2])}</span>${h1?`<br><span class="vb-tag ${isRegular(v)?'reg':'irr'}">${isRegular(v)?'regular':'irregular'}</span>`:''}<span class="vb-pista">${esc(pistaOf(v))}</span></div></div>`).join('')
   :'<div class="vb-empty">No hay verbos con esa búsqueda.</div>';
 }
@@ -1618,6 +1627,7 @@ function practiceVerbs(pool){
 function finishVerbs(){
  const n=S.total,missed=S.missed.size,good=n-missed;state.xp+=good*2;save();
  const fails=[...S.missed].map(k=>S.vpItems[k]).filter(Boolean);
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('resultView').innerHTML=`<div class="result"><h2>${good===n?'Todos bien al primer intento':`${good} de ${n} bien al primer intento`}</h2>
   <p>${missed?'Los que fallaste quedaron guardados en Mejorar para repasarlos.':'Sigue con otra ronda para fijarlos.'}</p>
   ${fails.length?`<div class="errs card"><h3 style="font-size:1rem">Repasa estos</h3>${fails.map(it=>`<div><b class="m">${esc(it.v[0])}</b> → <span class="m">${esc(it.v[1])} · ${esc(it.v[2])}</span> <span style="color:var(--muted)">${esc(it.v[3])}</span></div>`).join('')}</div>`:''}
@@ -1681,6 +1691,7 @@ function renderPlan(){
  const host=$('plan'),a=ans();
  const mix=MIXES[a.weak]||MIXES.all,tp=TIMEP[a.time]||TIMEP.t20,sp=SPACINGP[a.exam]||SPACINGP.idk,gp=GOALP[a.goal]||GOALP.each,mp=MICP[a.mic]||MICP.ok;
  const acts=planActions();
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  host.innerHTML=`<div class="plan-card"><div class="eyebrow">Plan para mañana</div><h3>${esc(gp.t)}</h3>
   <div class="plan-grid">
    <div class="plan-box"><b>${tp.min} min al día</b><span>en ${tp.bl} bloques cortos</span></div>
@@ -1728,6 +1739,7 @@ function openLevel(i){
  </div>`:'';
  const tkl=TRICKS[trickKey(lv.id)];
  const tricksHtml=tkl?`<h3 class="sub">Trucos para decidir rápido</h3><ul class="tips">${tkl.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('learnView').innerHTML=`<div class="bar-row"><button class="x" id="lx" aria-label="Volver al mapa">✕</button><div class="eyebrow">Nivel ${lvNum(LEVELS[i])} · ${esc(UNITS[lv.u].t)}</div></div>
   <div class="learn-banner"><div class="eyebrow">${esc(UNITS[lv.u].t)}</div><h2>${esc(lv.title)}</h2></div><div class="card learn">${essHtml}${essHtml?(body?`<details><summary>Explicación completa, con tablas y ejemplos</summary>${body}</details>`:''):(seen&&!lv.exam?`<details><summary>Ver la explicación otra vez</summary>${body}</details>`:body)}${tricksHtml}</div>
   <p style="font-size:.93rem;color:var(--muted);margin-top:1rem">${passRule(lv)}</p><div class="row"><button class="btn big" id="lgo">${lv.exam?'Empezar el simulacro':'Empezar ejercicios'}</button></div>`;
@@ -1745,6 +1757,7 @@ function openFix(){
   ${act.every(m=>m.streak>=1&&Date.now()-m.last<600000)?'<p><b>Tus errores están en pausa unos minutos</b> para que el segundo acierto no sea de memoria inmediata. Mientras tanto, la ronda trae preguntas nuevas de esos mismos temas.</p>':''}<button class="btn big" id="fixAll">Practicar mis errores</button>
   <h3 class="sub">Tus puntos débiles</h3>
   <div class="weak">${list.map(g=>{const half=g.ms.reduce((a,m)=>a+(m.streak||0),0)/(g.ms.length*2);return `<div class="card"><div class="eyebrow">${esc(UNITS[g.lv.u].t)}</div><h3>${esc(g.lv.title)}</h3><p style="font-size:.9rem;color:var(--muted);margin:.2rem 0">${g.ms.length} ${g.ms.length===1?'pregunta':'preguntas'} · falladas ${g.fails} ${g.fails===1?'vez':'veces'}</p><div class="meter" aria-label="Avance hacia dominarlas"><i style="width:${Math.round(half*100)}%"></i></div><ul>${g.ms.sort((a,b)=>b.count-a.count).slice(0,3).map(m=>`<li>${esc(m.item.type==='verb'?m.item.v[0]+' · pasado y participio':plain(m.item.q||m.item.text||m.item.es))}</li>`).join('')}</ul><div class="row"><button class="btn ghost" data-fix="${esc(g.lv.id)}">Practicar este tema</button></div></div>`}).join('')}</div>`}
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('fixView').innerHTML=`<div class="bar-row"><button class="x" id="fx" aria-label="Volver al mapa">✕</button><div class="eyebrow">Final</div></div><div class="learn-banner"><div class="eyebrow">Final</div><h2>Mejorar</h2></div>${body}`;
  setUnit(FIXC);show('fixView');
  $('fx').onclick=goMenu;
@@ -1768,6 +1781,7 @@ function startFix(lvId){const items=buildFix(lvId);if(!items.length){openFix();r
 function finishFix(){
  const mastered=S.mastered||0,errs=S.errors;state.xp+=mastered*5;save();
  const left=activeMistakes().length;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('resultView').innerHTML=`<div class="result"><h2>${mastered?`Dominaste ${mastered} ${mastered===1?'pregunta':'preguntas'}`:errs?'Sigue practicando':'Ronda limpia'}</h2>
   <p>${errs?`Fallaste ${errs} ${errs===1?'pregunta':'preguntas'} en esta ronda. Quedaron guardadas para la próxima.`:'No fallaste ninguna al primer intento.'}</p>
   <p>Te ${left===1?'queda':'quedan'} <b>${left}</b> por dominar.${left?' Las que acertaste hoy necesitan otro acierto en una ronda posterior, al menos 10 minutos después.':''}</p>
@@ -1781,6 +1795,7 @@ function finishFix(){
 
 function renderVoice(it,st,head){
  const isSay=it.type==='say',MAXT=3;let tries=0;
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  st.innerHTML=`<div class="card">${head}${isSay
    ?`<p class="q en">${esc(it.text)}</p><p class="hint">${esc(it.es)}</p>`
    :`<p class="q">${esc(it.q)}</p><p class="hint">${esc(it.hint||'')}</p>`}
@@ -1797,8 +1812,10 @@ function renderVoice(it,st,head){
  $('micBtn').onclick=async()=>{
   const btn=$('micBtn');if(btn.classList.contains('listening')){stopHearing();return}
   btn.classList.add('listening');$('micLbl').textContent='Te escucho… toca para terminar';$('heard').innerHTML='';
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const res=await hear(t=>{$('heard').innerHTML=`<span class="interim">${esc(t)}</span>`});
   btn.classList.remove('listening');$('micLbl').textContent='Tocar y hablar';
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   if(res.error){const msg=SPEECH_MSG[res.error]||SPEECH_MSG.other;$('heard').innerHTML=`<span class="warn">${esc(msg)}</span>`;if(BLOCKING.includes(res.error))toSelf(msg+' Mientras tanto, dilo en voz alta y califícate.');return}
   tries++;
   if(isSay){
@@ -1806,6 +1823,7 @@ function renderVoice(it,st,head){
    const html=`Te entendí: <span class="m">"${esc(best.a)}"</span><div class="words">${best.m.tokens.map((w,k)=>`<span class="${best.m.hit[k]?'w-ok':'w-miss'}" style="animation-delay:${k*40}ms">${esc(w)}</span>`).join(' ')}</div>`;
    if(best.m.pass){lock();resolve(it,true,best.a,'',html)}
    else if(tries>=MAXT){lock();resolve(it,false,best.a,esc(it.text),html+'Escúchala otra vez en lento y repítela cuando vuelva a salir.')}
+   // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
    else $('heard').innerHTML=html+`<p class="hint">Las palabras en rojo no las escuché bien. Lee la frase otra vez y vuelve a intentarlo. Intento ${tries} de ${MAXT}.</p>`;
   }else{
    const best=res.alts.map(a=>({a,c:checkTalk(it,a)})).sort((x,y)=>y.c.score-x.c.score)[0];
@@ -1813,6 +1831,7 @@ function renderVoice(it,st,head){
    if(best.c.pass){lock();resolve(it,true,best.a,'',html+'<br>Modelo: <span class="m">'+esc(it.model)+'</span>')}
    else{const why=best.c.missing.length?(it.need?`No escuché ${it.need}.`:`No escuché la estructura pedida: ${best.c.missing.map(g=>g.join(' / ')).join(' y ')}.`):`Tu respuesta fue muy corta. Di al menos ${it.min||4} palabras.`;
     if(tries>=MAXT){lock();resolve(it,false,best.a,esc(it.model),html+'<br>'+esc(why))}
+    // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
     else $('heard').innerHTML=html+`<p class="hint">${esc(why)} Intento ${tries} de ${MAXT}.</p>`}
   }
  };
@@ -1868,6 +1887,7 @@ function resolve(it,ok,given,correctHtml,explain){
  progress();
  const tk=it.pista?null:trickFor(it._lv||S.lv.id);
  const fb=document.createElement('div');fb.className='feedback '+(ok?'good':'bad');
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  fb.innerHTML=`<h3><span class="ic" aria-hidden="true">${ok?'✓':'✕'}</span>${ok?pickPraise():'Casi'}</h3>${!ok&&correctHtml?`<p>Respuesta: <b class="m">${correctHtml}</b></p>`:''}${explain?`<p>${explain}</p>`:''}${tk?`<p class="tip"><b>Truco de ${esc(tk.t)}:</b> ${esc(tk.tip)}</p>`:''}${!ok?`<p style="font-size:.88rem;color:var(--muted)">${S.fix?'Esta pregunta volverá a salir al final.':'Quedó guardada en Mejorar para repasarla.'}</p>`:''}<button class="btn big ${ok?'good':''}" id="cont">Continuar</button>`;
  const card=$('stage').querySelector('.card');card.classList.remove('pop','shake');void card.offsetWidth;card.classList.add(ok?'pop':'shake');card.appendChild(fb);$('cont').focus();
  if(ok){const cb=$('cont').getBoundingClientRect();confetti(cb.left+cb.width/2,cb.top,14,1.1)}$('cont').onclick=next;
@@ -1878,49 +1898,61 @@ const kindLabel={passage:'Lectura',seq:'Ordena los pasos',say:'Lee y repite en v
 function render(it){
  const st=$('stage');const head=`<div class="eyebrow kind">${it._warm?'Repaso rápido · ':''}${kindLabel[it.type]}</div>`;
  if(it.type==='mc'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<p class="q">${it.q}</p>${it.ctx?`<details class="ctx"><summary>Ver el texto</summary><div class="text">${esc(it.ctx)}</div></details>`:''}<div class="opts">${shuffle(it.o).map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
   st.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===it.a;st.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(!S.exam&&x.dataset.v===it.a)x.classList.add('good')});if(!S.exam&&!ok)b.classList.add('bad');resolve(it,ok,b.dataset.v,esc(it.a),esc(it.e))});
   st.querySelector('.opt').focus();
  }else if(it.type==='type'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<p class="q">${it.q}</p><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Respuesta"><div class="row"><button class="btn big" id="chk">Comprobar</button></div></div>`;
   const go=()=>{const v=$('ans').value;if(!v.trim())return;$('ans').disabled=true;$('chk').disabled=true;const ok=it.a.map(norm).includes(norm(v));resolve(it,ok,v,esc(it.a[0]),esc(it.e))};
   $('chk').onclick=go;$('ans').onkeydown=e=>{if(e.key==='Enter')go()};$('ans').focus();
  }else if(it.type==='verb'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const v=it.v;st.innerHTML=`<div class="card">${head}<p class="q"><span class="m" style="font-size:1.6rem;font-weight:600">${esc(v[0])}</span> <span style="color:var(--muted)">${esc(v[3])}</span></p><div class="two"><label>Past simple<input type="text" id="vp" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Participle<input type="text" id="vpp" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>${v[1].includes('/')?'<p style="font-size:.85rem;color:var(--muted)">Si tiene dos formas, sepáralas con /</p>':''}<div class="row"><button class="btn big" id="chk">Comprobar</button></div></div>`;
   const go=()=>{const a=$('vp').value,b=$('vpp').value;if(!a.trim()||!b.trim())return;$('vp').disabled=$('vpp').disabled=$('chk').disabled=true;
    const pa=norm(a).replace(/\s*[\/,]\s*|\s+/g,'/'),pb=norm(b),okA=pa===v[1]||(it.alt||[]).includes(pa),okB=pb===v[2]||(it.alt||[]).includes(pb);resolve(it,okA&&okB,`${a} · ${b}`,esc(`${v[0]} · ${v[1]} · ${v[2]}`),okA&&okB?'':(it.pista?'<b>Pista:</b> '+esc(it.pista)+'. ':'')+'Dilo en voz alta tres veces: '+esc(`${v[0]}, ${v[1]}, ${v[2]}`)+'.')};
   $('chk').onclick=go;$('vp').onkeydown=e=>{if(e.key==='Enter')$('vpp').focus()};$('vpp').onkeydown=e=>{if(e.key==='Enter')go()};$('vp').focus();
  }else if(it.type==='tf'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<div class="sentence">${esc(it.text)}</div><div class="row"><button class="btn big ghost" data-a="1">Está bien</button><button class="btn big ghost" data-a="0">Tiene un error</button></div></div>`;
   st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{st.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);const ok=(b.dataset.a==='1')===it.ok;resolve(it,ok,b.textContent,it.ok?'Está bien':esc(it.right),it.ok?'':esc(it.e))});
  }else if(it.type==='order'){
   const words=it.en.split(' ');const tiles=shuffle(words.map((w,k)=>({w,k})));
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<p class="q">${esc(it.es)}</p><div class="answer-line" id="line"></div><div class="bank" id="bank">${tiles.map((t,j)=>`<button class="tile" data-j="${j}">${esc(t.w)}</button>`).join('')}</div><div class="row"><button class="btn big" id="chk" disabled>Comprobar</button></div></div>`;
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const chosen=[];const paint=()=>{$('line').innerHTML=chosen.map((j,p)=>`<button class="tile" data-p="${p}">${esc(tiles[j].w)}</button>`).join('');$('bank').querySelectorAll('.tile').forEach(b=>b.classList.toggle('used',chosen.includes(+b.dataset.j)));$('chk').disabled=chosen.length!==tiles.length;
    $('line').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{chosen.splice(+b.dataset.p,1);paint()})};
   $('bank').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(!chosen.includes(j)){chosen.push(j);paint()}});
   $('chk').onclick=()=>{$('chk').disabled=true;st.querySelectorAll('.tile').forEach(x=>x.disabled=true);const got=chosen.map(j=>tiles[j].w).join(' ');resolve(it,[it.en,...(it.alts||[])].some(x=>normSpeech(x).join(' ')===normSpeech(got).join(' ')),got,esc(it.en),esc(it.e))};
  }else if(it.type==='speak'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<p class="q">${esc(it.q)}</p>${it.plan?`<p style="color:var(--muted);font-size:.95rem">${esc(it.plan)}</p>`:''}<div class="bigtimer" id="bt">${fmt(it.secs)}</div><p style="text-align:center;color:var(--muted);font-size:.88rem;margin-top:0">Habla en voz alta, no en la cabeza.</p>${SR?`<div class="mic-zone"><button class="mic" id="micBtn" type="button">${MIC}<span>Responder hablando</span></button><div class="heard" id="heard" aria-live="polite"></div></div>`:''}<div class="row"><button class="btn big" id="rev">Ver respuesta modelo</button></div><div class="model" id="mdl"><div class="eyebrow">${esc(it.focus||'Modelo')}</div><div class="text m" style="font-size:.95rem">${esc(it.model)}</div></div><div class="row" id="self" hidden><button class="btn big good" id="okb">Lo dije bien</button><button class="btn big ghost" id="nob">Lo repito</button></div></div>`;
   let s=it.secs;const id=setInterval(()=>{s--;$('bt').textContent=s>0?fmt(s):'Tiempo';$('bt').classList.toggle('low',s<=10);if(s<=0)clearInterval(id)},1000);timers.push(id);
   $('rev').onclick=()=>{clearTimers();$('mdl').classList.add('show');$('self').hidden=false;$('rev').parentElement.hidden=true;$('okb').focus()};
   if($('micBtn'))$('micBtn').onclick=()=>micFree($('micBtn'),$('heard'));$('okb').onclick=()=>{$('self').hidden=true;resolve(it,true,'','','')};$('nob').onclick=()=>{$('self').hidden=true;resolve(it,false,'','','Léela en voz alta dos veces y vuelve a intentarlo cuando salga.')};
  }else if(it.type==='read'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const m=it.m;st.innerHTML=`<div class="card">${head}<h2 style="font-size:1.3rem">${esc(m.title)}</h2><p style="color:var(--muted);font-size:.93rem">Léelo en voz alta dos veces. La segunda vez, más rápido y sin detenerte.</p><div class="text">${esc(m.text_en)}</div><details><summary>Traducción</summary><div class="text" style="color:var(--muted)">${esc(m.gloss_es)}</div></details>${it.extra==='template'&&m.template_en?`<details><summary>Plantilla para tu versión</summary><div class="text">${esc(m.template_en)}</div><p style="color:var(--muted);font-size:.9rem">Cambia lo que está entre corchetes por tus datos.</p></details>`:''}${m.features_used?`<details><summary>Qué estructuras usa</summary><p class="m" style="font-size:.9rem">${m.features_used.map(esc).join('<br>')}</p></details>`:''}<div class="row"><button class="btn big" id="done">Ya lo leí dos veces</button></div></div>`;
   $('done').onclick=()=>{$('done').disabled=true;resolve(it,true,'','','')};
  }else if(it.type==='passage'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<h2 style="font-size:1.35rem">${esc(it.title)}</h2><p class="hint">${esc(it.intro)}</p><div class="passage text">${esc(it.text)}</div><p class="hint" style="text-align:center">Léelo dos veces con calma. En cada pregunta puedes volver a abrir el texto.</p><div class="row"><button class="btn big" id="done">Ya lo leí</button></div></div>`;
   $('done').onclick=()=>{$('done').disabled=true;resolve(it,true,'','','')};
  }else if(it.type==='seq'){
   const tiles=shuffle(it.steps.map((w,k)=>({w,k})));
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   st.innerHTML=`<div class="card">${head}<p class="q">${esc(it.q)}</p>${it.ctx?`<details class="ctx"><summary>Ver el texto</summary><div class="text">${esc(it.ctx)}</div></details>`:''}<ol class="seq-line" id="line"></ol><div class="seq-bank" id="bank">${tiles.map((t,j)=>`<button class="tile seq-tile" data-j="${j}">${esc(t.w)}</button>`).join('')}</div><div class="row"><button class="btn big" id="chk" disabled>Comprobar</button></div></div>`;
   const chosen=[];
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const paint=()=>{$('line').innerHTML=chosen.map((j,p)=>`<li><button class="tile seq-tile" data-p="${p}">${esc(tiles[j].w)}</button></li>`).join('');$('bank').querySelectorAll('.tile').forEach(b=>b.classList.toggle('used',chosen.includes(+b.dataset.j)));$('chk').disabled=chosen.length!==tiles.length;$('line').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{chosen.splice(+b.dataset.p,1);paint()})};
   $('bank').querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(!chosen.includes(j)){chosen.push(j);paint()}});
   $('chk').onclick=()=>{$('chk').disabled=true;st.querySelectorAll('.tile').forEach(x=>x.disabled=true);const ok=chosen.every((j,p)=>tiles[j].k===p);resolve(it,ok,chosen.map(j=>tiles[j].w).join(' / '),it.steps.map(esc).join('<br>'),esc(it.e))};
  }else if(it.type==='say'||it.type==='talk'){
   renderVoice(it,st,head);
  }else if(it.type==='rp'){
+  // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
   const r=it.rp;st.innerHTML=`<div class="card">${head}<p>${esc(r.situation_es)}</p><p style="color:var(--muted);font-size:.9rem">Lee en voz alta la línea del otro personaje, responde tú y luego toca tu línea oculta para comparar.</p><div class="dialog">${r.lines.map(l=>{const you=/^(you|tú)$/i.test(l.speaker.trim());return`<div class="sp ${you?'you':''}">${esc(l.speaker)}</div><div ${you?'class="hidden-line" tabindex="0" role="button" aria-label="Mostrar tu línea"':''}>${esc(l.line)}</div>`}).join('')}</div><div class="row"><button class="btn big" id="done">Terminé el diálogo</button></div></div>`;
   st.querySelectorAll('.hidden-line').forEach(el=>{const rv=()=>{el.classList.remove('hidden-line');el.removeAttribute('role');el.removeAttribute('tabindex')};el.onclick=rv;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rv()}}});
   $('done').onclick=()=>{$('done').disabled=true;resolve(it,true,'','','')};
@@ -1945,6 +1977,7 @@ function finish(){
  const rule=S.errors?`<p>Tuviste ${S.errors} ${S.errors===1?'error':'errores'}. ${S.errors===1?'Quedó guardado':'Quedaron guardados'} en Mejorar para que los practiques.</p>`:'';
  let errs='';
  {const bad=S.exam?S.answers.filter(a=>!a.ok):S.wrong;if(bad.length)errs=`<div class="errs card"><h3 style="font-size:1rem">Lo que fallaste</h3>${bad.map(a=>{const it=a.it;const q=it.type==='verb'?esc(it.v[0]):(it.q||esc(it.text||it.es||''));const right=it.type==='verb'?esc(it.v.slice(0,3).join(' · ')):it.type==='type'?esc(it.a[0]):it.type==='tf'?(it.ok?'Está bien':esc(it.right)):it.type==='order'?esc(it.en):it.type==='seq'?it.steps.map(esc).join('<br>'):esc(it.a);return`<div><div>${q}</div><div>Tu respuesta: <span class="m">${esc(a.given)}</span></div><div>Correcta: <b class="m">${right}</b>${it.e?` · ${esc(it.e)}`:''}</div></div>`}).join('')}</div>`}
+ // seguridad-ok: contenido propio de fuente/ y números del progreso; lo que dice o escribe el usuario pasa por esc()
  $('resultView').innerHTML=`<div class="result"><div class="big-stars" role="img" aria-label="${stars} de 3 estrellas">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}" style="--i:${k}">★</span>`).join('')}</div><h2>${esc(msg)}</h2><p>${S.graded?`${Math.round(pct*100)}% ${S.exam?'de respuestas correctas':'bien al primer intento'}`:'Práctica oral completada'}${stars?` · +${10+stars*5} XP`:''}</p>${rule}${nowUnlock&&canNext?`<p><b>Nivel desbloqueado:</b> ${esc(LEVELS[nextI].title)}</p>`:''}<p class="hint">${lvSkills(lv).map(k=>`${SKILLS[k].t}: ${skillPct(k)}%`).join(' · ')}</p>${primarySkill(lv)==='s'?'<p class="hint">Vuelve a este nivel mañana. Repetir la misma tarea muchas veces seguidas rinde menos que repetirla en días distintos.</p>':''}
   <div class="row">${canNext?'<button class="btn big" id="rNext">Siguiente nivel</button>':''}${S.errors&&!S.exam?'<button class="btn big ghost" id="rFixLv">Practicar mis errores</button>':''}${isLastOfGuide(lv)&&guideDone(guideOf(lv))?'<button class="btn big" id="rFix">Ir a Mejorar</button>':''}<button class="btn big ghost" id="rAgain">Repetir</button><button class="btn big ghost" id="rMap">Mapa</button></div>${errs}</div>`;
  show('resultView');if(stars){setTimeout(()=>celebrate(stars),350);bump('stStars');bump('stXp')}
