@@ -1,0 +1,7 @@
+{
+  "ignorar": {
+    "lineas": [
+      { "ruta": "dist/camino-parcial.html", "motivo": "lo genera fuente/build_game.py uniendo plantilla, estilos, JS y contenido; no se edita a mano y cada fuente queda bajo 700 lineas" }
+    ]
+  }
+}
