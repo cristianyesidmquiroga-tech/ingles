@@ -13,7 +13,7 @@ Study app for the English exam (written and oral) of the SENA ADSO program, focu
 - **Verbos**: both verb sheets with a search box, hints to pick the right form, group tricks and practice.
 - **Trucos** and **Clave de respuestas** from the printed guides.
 
-Open `camino-parcial.html` in Chrome or Edge; it works offline except for speech recognition, which the browser runs online. The app is generated from `fuente/` with `python fuente/build_game.py`.
+Open `dist/camino-parcial.html` in Chrome or Edge; it works offline except for speech recognition, which the browser runs online. The app is generated from `fuente/` with `python fuente/build_game.py`.
 
 </details>
 
@@ -23,7 +23,7 @@ App de estudio para el parcial de inglés (escrito y oral) del programa ADSO del
 
 ## Cómo usarla
 
-Abre `camino-parcial.html` con doble clic en Chrome o Edge. No necesita instalación ni internet, salvo el micrófono, porque el reconocimiento de voz del navegador funciona en línea.
+Abre `dist/camino-parcial.html` con doble clic en Chrome o Edge. No necesita instalación ni internet, salvo el micrófono, porque el reconocimiento de voz del navegador funciona en línea.
 
 ## Qué trae
 
@@ -37,9 +37,11 @@ Abre `camino-parcial.html` con doble clic en Chrome o Edge. No necesita instalac
 
 | Ruta | Qué es |
 |---|---|
-| `camino-parcial.html` | La app lista para abrir. Se genera, no se edita a mano. |
+| `dist/camino-parcial.html` | La app lista para abrir. Se genera, no se edita a mano. |
 | `fuente/` | Archivos con los que se arma la app. |
-| `fuente/game-template.html` | Plantilla con la interfaz y la lógica. |
+| `fuente/game-template.html` | Plantilla con la interfaz. |
+| `fuente/estilos.css`, `fuente/motor.js`, `fuente/vistas.js` | Estilos, lógica (voz, exámenes y progreso) y pantallas de la app. |
+| `fuente/clave.html` | Clave de respuestas de RAP 4 y RAP 5. |
 | `fuente/*.js`, `fuente/final/*.json` | Contenido: ejercicios, explicaciones, trucos, lecturas y verbos. |
 
 ## Cómo reconstruir la app
@@ -50,4 +52,4 @@ Después de cambiar algo en `fuente/`:
 python fuente/build_game.py
 ```
 
-El script sobrescribe `camino-parcial.html` en la raíz.
+El script sobrescribe `dist/camino-parcial.html`.
